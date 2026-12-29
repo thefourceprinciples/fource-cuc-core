@@ -26,10 +26,17 @@ class Phasor:
     """PFA (Phase/Fource Algebra) carrier z = A * exp(i * phi) with running Kuramoto memory."""
 
     def __init__(self, amplitude: float, phase_rad: float, _m: int = 1, _mean_vec: complex | None = None):
-        if amplitude < 0.0:
+        try:
+            amplitude_value = float(amplitude)
+            phase_value = float(phase_rad)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Amplitude and phase must be finite real numbers.") from exc
+        if not math.isfinite(amplitude_value) or not math.isfinite(phase_value):
+            raise ValueError("Amplitude and phase must be finite real numbers.")
+        if amplitude_value < 0.0:
             raise ValueError("Amplitude A must be >= 0.")
-        self.A = float(amplitude)
-        self.phi = wrap_phase(float(phase_rad))
+        self.A = amplitude_value
+        self.phi = wrap_phase(phase_value)
         self._m = _m
         self._mean_vec = _mean_vec if _mean_vec is not None else cmath.rect(1.0, self.phi)
 

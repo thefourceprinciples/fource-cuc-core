@@ -13,6 +13,19 @@ from fource_cuc import (
 
 
 class TestFourceCUCCore(unittest.TestCase):
+    def test_phasor_rejects_non_finite_amplitude_and_phase(self):
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(amplitude=value):
+                with self.assertRaisesRegex(ValueError, "finite real numbers"):
+                    Phasor(value, 0.0)
+            with self.subTest(phase=value):
+                with self.assertRaisesRegex(ValueError, "finite real numbers"):
+                    Phasor(1.0, value)
+
+    def test_phasor_rejects_negative_amplitude(self):
+        with self.assertRaisesRegex(ValueError, "Amplitude A must be >= 0"):
+            Phasor(-0.1, 0.0)
+
     def test_pfa_order_invariance(self):
         z1 = Phasor(2.0, 0.0)
         z2 = Phasor(3.0, math.pi / 3.0)
